@@ -106,7 +106,7 @@ output:
 light:
   - platform: monochromatic
     id: backlightlight
-    name: "Backlight"  
+    name: "Backlight"
     output: backlightdim
     restore_mode: RESTORE_DEFAULT_ON
   - platform: neopixelbus
@@ -117,38 +117,37 @@ light:
     num_leds: 27
     name: "NeoPixel Light"
     effects:
-    - addressable_lambda:
-        name: warp
-        update_interval: 16ms
-        lambda: |-
-          static const auto width = 10;
-          static const auto bright = Color::WHITE;
-          static const auto dim = Color::WHITE * 128;
-          static int state = -width;
-          static int cycle = 0;
+      - addressable_lambda:
+          name: warp
+          update_interval: 16ms
+          lambda: |-
+            static const auto width = 10;
+            static const auto bright = Color::WHITE;
+            static const auto dim = Color::WHITE * 128;
+            static int state = -width;
+            static int cycle = 0;
 
-          auto step = 0;
-          if (id(main_fan).state) {
-            step = 1 + (id(main_fan).speed  / 30);
-          }
-
-          // Example: Simple color wipe
-          for (int i = 0; i < it.size(); i++) {
-            if (i < state ) {
-              it[it.size() - i - 1] = dim;
-            } else if (i < state + width) {
-              it[it.size() - i - 1] = bright;
-            }  else {
-              it[it.size() - i - 1] = dim;
+            auto step = 0;
+            if (id(main_fan).state) {
+              step = 1 + (id(main_fan).speed  / 30);
             }
-          }
 
-          state+=step;
-          if (state > it.size() + width) {
-            state = -width;
-          }
+            // Example: Simple color wipe
+            for (int i = 0; i < it.size(); i++) {
+              if (i < state ) {
+                it[it.size() - i - 1] = dim;
+              } else if (i < state + width) {
+                it[it.size() - i - 1] = bright;
+              }  else {
+                it[it.size() - i - 1] = dim;
+              }
+            }
 
-    
+            state+=step;
+            if (state > it.size() + width) {
+              state = -width;
+            }
+
 fan:
   - platform: speed
     id: main_fan
@@ -158,10 +157,10 @@ fan:
     on_turn_on:
       then:
         - component.update: main_display
-    on_turn_off: 
+    on_turn_off:
       then:
         - component.update: main_display
-    on_speed_set: 
+    on_speed_set:
       then:
         - component.update: main_display
 
@@ -195,7 +194,7 @@ binary_sensor:
           - ON for at least 1s
         then:
           - script.execute: tare_script
-  
+
   # Up button - short press to go up 10%, long press to start run
   - platform: gpio
     id: up_button
@@ -216,7 +215,7 @@ binary_sensor:
               auto speed = (id(main_fan).speed / 10) + 1;
               id(main_fan).turn_on().set_speed(speed * 10).perform();
               id(main_display).update();
-      
+
       - timing:
           - ON for at least 1s
         then:
@@ -261,8 +260,8 @@ sensor:
     update_interval: 0.5s
     filters:
       - calibrate_linear:
-        - -30700 -> 0
-        - -758769 -> 40700
+          - -30700 -> 0
+          - -758769 -> 40700
       - lambda: return x - id(tare_offset);
 
   - platform: template
@@ -275,7 +274,7 @@ sensor:
     lambda: return id(hx711_sensor).state;
     update_interval: 0.5s
     filters:
-      - lambda: 
+      - lambda: |-
           if (id(tare_script).is_running() ) {
             return 0;
           }
@@ -294,7 +293,7 @@ sensor:
           window_size: 5
           send_first_at: 1
           send_every: 1
-    on_value: 
+    on_value:
       then:
         - component.update: main_display
 
@@ -307,7 +306,7 @@ sensor:
     name: "Fan RPM"
     unit_of_measurement: 'RPM'
     filters:
-      - multiply: 30  # Convert pulses/sec to RPM (2 pulses per revolution)
+      - multiply: 30 # Convert pulses/sec to RPM (2 pulses per revolution)
     update_interval: 2s
     internal_filter: 13us
     id: fan_rpm
@@ -353,32 +352,30 @@ display:
     dc_pin: ${pin_m5atoms3_display_dc}
     reset_pin: ${pin_m5atoms3_display_reset}
     pages:
-    - id: splash_page
-      lambda: |-
-        it.image(5, 5, id(grafana_image));
-    - id: tare_page
-      lambda: |-
-        it.print(it.get_width() / 2, it.get_height() / 2, id(roboto_font), TextAlign::CENTER, "Tare");
-    - id: main_page
-      lambda: |-
-        // Row 1: Fan speed
-        it.image(7, 7, id(fan_image));
-        if(!id(main_fan).state) {
-          it.printf(120, 22, id(roboto_font), TextAlign::CENTER_RIGHT, "Off");
-        } else {
-          it.printf(120, 22, id(roboto_font), TextAlign::CENTER_RIGHT, "%d%%", id(main_fan).speed);         
-        }
+      - id: splash_page
+        lambda: |-
+          it.image(5, 5, id(grafana_image));
+      - id: tare_page
+        lambda: |-
+          it.print(it.get_width() / 2, it.get_height() / 2, id(roboto_font), TextAlign::CENTER, "Tare");
+      - id: main_page
+        lambda: |-
+          // Row 1: Fan speed
+          it.image(7, 7, id(fan_image));
+          if(!id(main_fan).state) {
+            it.printf(120, 22, id(roboto_font), TextAlign::CENTER_RIGHT, "Off");
+          } else {
+            it.printf(120, 22, id(roboto_font), TextAlign::CENTER_RIGHT, "%d%%", id(main_fan).speed);
+          }
 
-        // Row 2: Auto state
-        if(id(auto_script).is_running()) {
-           it.printf(120, 64, id(roboto_font), TextAlign::CENTER_RIGHT, "Auto");
-        }
+          // Row 2: Auto state
+          if(id(auto_script).is_running()) {
+             it.printf(120, 64, id(roboto_font), TextAlign::CENTER_RIGHT, "Auto");
+          }
 
-        // Row 3: Downforce
-        it.image(7, 91, id(weight_image));
-        it.printf(120, 106, id(roboto_font), TextAlign::CENTER_RIGHT, "%.0fmg", id(load_cell_sensor).state);
-
-
+          // Row 3: Downforce
+          it.image(7, 91, id(weight_image));
+          it.printf(120, 106, id(roboto_font), TextAlign::CENTER_RIGHT, "%.0fmg", id(load_cell_sensor).state);
 
 script:
   - id: tare_script
@@ -402,9 +399,9 @@ script:
             - script.execute: tare_script
             - delay: 5s
             - repeat:
-                count: 100 
+                count: 100
                 then:
-                  - fan.cycle_speed: 
+                  - fan.cycle_speed:
                       id: main_fan
                       off_speed_cycle: false
                   - delay: 1s
