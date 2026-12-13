@@ -1,4 +1,7 @@
 # What is this
+
+[![CI](https://github.com/tomwilkie/windtunnel/actions/workflows/ci.yml/badge.svg)](https://github.com/tomwilkie/windtunnel/actions/workflows/ci.yml)
+
 This repository contains configuration and a Grafana dasboard configuration for the wind tunnel project.
 
 ![A photo of the wind tunnel. Smoke is flowing over a model of a Formula 1 racing car.](windtunnel.png "The windtunnel at KubeCon Salt Lake City")
